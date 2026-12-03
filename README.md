@@ -57,3 +57,7 @@ Aligned directly with the [NASA Space Apps 2026 — Space Mission Design Game](h
 - **JPL Concept Maturity Levels ([JPL CML 1–4](https://dataverse.jpl.nasa.gov/dataset.xhtml?persistentId=hdl:2014/44299)):** Live progression meter evaluating all 8 mission gates (Mass `<= 1,330 g`, Launch/GEVS Compatibility, Mars Solar Irradiance `45%` Power Balance, Data Downlink, Scenario Budget, Thermal `>= -30 °C`, Radiation SEU & Spoofing Immunity, and Science Target).
 - **Dual 3D Visualization ([NASA Mission Viz](https://nasa.github.io/mission-viz/)):** Switch interactively inside Three.js between the **1U Hardware Twin** (deployable solar wings + exploded view + proton particle storm) and **Earth–Moon–Mars 3D Trajectory**.
 - **3 Difficulty Scenarios + Sandbox + In-Flight Random Events + Leaderboard + CubeSat 101 ([NASA CSLI CubeSat 101](https://www3.nasa.gov/sites/default/files/atoms/files/nasa_csli_cubesat_101_508.pdf)).**
+
+## Formal Verification Backing (Lean 4)
+
+AegisSat's 24-byte WERR PROM framing and fixed-point safety invariants are backed by the Dagli Lab / WERR Lean 4 proof corpus (**764** machine-checked theorems across 10 suites, `0 sorry` — including `werracle-fixedpoint` Q16.16 / `ZMod 9` safety and `schonhage-tensor` modular bounds — plus **659** external MIT Sobolev/Lorentzian/wave-decay theorems from `richardsondx/lean-geometry-pde` = **1,423** searchable `0 sorry` theorems in [`werr.lean_registry`](https://github.com/pCwOrM/werr) and [`hermes-verifiable-math`](https://github.com/pCwOrM/hermes-verifiable-math)).
