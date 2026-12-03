@@ -9,6 +9,11 @@ This document archives the official launch posts, demo video, and reproducible m
 - **X (Twitter):** [https://x.com/pCwOrM/status/2128187475658981847](https://x.com/pCwOrM/status/2128187475658981847)
 - **LinkedIn (ITouch Systems):** [https://www.linkedin.com/posts/itouchsys_nasaspaceapps-spaceapps2026-cubesat-activity-7533954513226027008-AwrT](https://www.linkedin.com/posts/itouchsys_nasaspaceapps-spaceapps2026-cubesat-activity-7533954513226027008-AwrT)
 
+### Flight Heritage & IAC 2026 Milestones (ITouch Systems)
+- **2026-05-04** — ITouch AeroShield CubeSat Paper Accepted to IAC 2026 Antalya: [https://www.linkedin.com/feed/update/urn:li:activity:7457101128829378560](https://www.linkedin.com/feed/update/urn:li:activity:7457101128829378560)
+- **2026-09-14** — TeknoSanat KüpSat-1 Stratospheric Mission Recovery Video: [https://www.linkedin.com/feed/update/urn:li:activity:7505205864732139520](https://www.linkedin.com/feed/update/urn:li:activity:7505205864732139520)
+- **2026-10-11** — IAC 2026 Antalya (`IAC-26-C2.IPB.29`, 81.7% FEA Stress Reduction & KÜPSAT-01 25.64 km): [https://www.linkedin.com/feed/update/urn:li:activity:7515171503248920576](https://www.linkedin.com/feed/update/urn:li:activity:7515171503248920576)
+
 ---
 
 ## Demo Video & Reproducible Pipeline
