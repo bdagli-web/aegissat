@@ -6,7 +6,7 @@
 
 **NASA Space Apps Challenge 2026 — *Space Mission Design Game* (Universal Event)**  
 Live Simulator: **[https://aegissat.space/](https://aegissat.space/)**  
-Slides: **[English (EN)](demo/slides_en.html)** · **[Türkçe (TR)](demo/slides_tr.html)** · **[Architecture](docs/ARCHITECTURE.md)**  
+Slides: **[English (EN)](demo/slides_en.html)** · **[Türkçe (TR)](demo/slides_tr.html)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Media & Launch Archive](docs/MEDIA_AND_SOCIAL.md)**  
 Team Contact: **[info@aegissat.space](mailto:info@aegissat.space)** · **[NASA Space Apps Team](https://www.spaceappschallenge.org/2026/find-a-team/aegissat/?tab=details)**
 
 ---
