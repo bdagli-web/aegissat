@@ -15,7 +15,13 @@
       btn_slides: "Slides (EN)",
       btn_slides_alt: "Sunum (TR)",
       btn_pdf: "Deck PDF",
+      btn_nominee: "Global Nominee",
+      btn_close: "Close",
       btn_lang: "TR / EN",
+      dock_3d: "3D Twin",
+      dock_cfg: "Config",
+      dock_score: "Score",
+      dock_launch: "Launch!",
       h_config: "1. Mission Design & NASA Segments",
       lbl_orbit: "Orbit / Target (NASA SPENVIS & OMNIWeb)",
       lbl_launch: "Launch Segment (Vehicle Compatibility)",
@@ -36,6 +42,7 @@
       btn_viz_cube: "3D CubeSat",
       btn_viz_orbit: "3D Trajectory (Mission Viz)",
       hud_hint: "Drag to rotate · Scroll to zoom",
+      hud_hint_touch: "Drag to rotate · Pinch to zoom",
       chart_adcs: "3-Axis Schwarzian + Koenigs ADCS Energy Damping vs. PID Baseline",
       chart_flight: "KÜPSAT-01 Verified Flight Replay (421 Samples · 25.64 km · +37.23°C Gap)",
       h_telemetry: "3. Mission Score, Gates & 24B WERR",
@@ -65,7 +72,13 @@
       btn_slides: "Slaytlar (EN)",
       btn_slides_alt: "Sunum (TR)",
       btn_pdf: "Sunum PDF",
+      btn_nominee: "Global Aday",
+      btn_close: "Kapat",
       btn_lang: "EN / TR",
+      dock_3d: "3D İkiz",
+      dock_cfg: "Ayarlar",
+      dock_score: "Skor",
+      dock_launch: "Fırlat!",
       h_config: "1. Görev Tasarımı & 4 NASA Segmenti",
       lbl_orbit: "Yörünge / Hedef (NASA SPENVIS & OMNIWeb)",
       lbl_launch: "Fırlatma Segmenti (Roket Uyumluluğu)",
@@ -86,6 +99,7 @@
       btn_viz_cube: "3D Küpsat",
       btn_viz_orbit: "3D Yörünge (Mission Viz)",
       hud_hint: "3D modeli sürükleyip çevirin · Tekerlekle yakınlaştırın",
+      hud_hint_touch: "Çevirmek için sürükleyin · İki parmakla yakınlaştırın",
       chart_adcs: "3-Eksen Schwarzian + Koenigs ADCS Enerji Sönümleme vs. PID Referansı",
       chart_flight: "KÜPSAT-01 Gerçek Uçuş Telemetrisi (421 Örnek · 25.64 km · +37.23°C Fark)",
       h_telemetry: "3. Görev Skoru, Kısıt Kapıları & 24B WERR",
@@ -331,6 +345,29 @@
       camera.position.z = Math.max(2.3, Math.min(7.5, camera.position.z + e.deltaY * 0.003));
     }, { passive: false });
 
+    // Two-finger pinch-to-zoom for mobile touchscreens
+    let pinchDist = null;
+    container.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        dragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+    container.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchDist !== null) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const nextDist = Math.hypot(dx, dy);
+        const delta = pinchDist - nextDist;
+        camera.position.z = Math.max(2.3, Math.min(7.5, camera.position.z + delta * 0.012));
+        pinchDist = nextDist;
+      }
+    }, { passive: false });
+    container.addEventListener("touchend", () => { pinchDist = null; }, { passive: true });
+
     window.addEventListener("resize", () => {
       if (container.clientWidth) {
         camera.aspect = container.clientWidth / container.clientHeight;
@@ -422,6 +459,25 @@
     }
   }
 
+  function fmtNum(n) {
+    return Number(n).toLocaleString(state.lang === "tr" ? "tr-TR" : "en-US");
+  }
+
+  function drawChartBadge(ctx, text, x, y, color, align) {
+    ctx.save();
+    const m = ctx.measureText(text);
+    const padX = 5;
+    const bw = m.width + padX * 2;
+    const bh = 15;
+    const bx = align === "right" ? x - bw : x;
+    ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
+    ctx.fillRect(bx, y - 11, bw, bh);
+    ctx.fillStyle = color;
+    ctx.textAlign = align || "left";
+    ctx.fillText(text, align === "right" ? x - padX : x + padX, y);
+    ctx.restore();
+  }
+
   function drawAdcsChart(adcs) {
     const canvas = document.getElementById("adcs-chart");
     if (!canvas) return;
@@ -432,12 +488,17 @@
     canvas.style.width = "100%";
     ctx.clearRect(0, 0, w, h);
 
-    const pad = 24;
+    const padX = 18;
+    const padTop = 28;
+    const padBot = 26;
+    const plotW = w - padX * 2;
+    const plotH = h - padTop - padBot;
+
     ctx.strokeStyle = "#1e293b";
     ctx.beginPath();
-    ctx.moveTo(pad, pad);
-    ctx.lineTo(pad, h - pad);
-    ctx.lineTo(w - pad, h - pad);
+    ctx.moveTo(padX, padTop);
+    ctx.lineTo(padX, h - padBot);
+    ctx.lineTo(w - padX, h - padBot);
     ctx.stroke();
 
     if (Array.isArray(adcs.baseline_pid_energies)) {
@@ -447,8 +508,8 @@
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       adcs.baseline_pid_energies.forEach((e, i) => {
-        const x = pad + (i / (adcs.baseline_pid_energies.length - 1)) * (w - pad * 2);
-        const y = h - pad - e * (h - pad * 2);
+        const x = padX + (i / (adcs.baseline_pid_energies.length - 1)) * plotW;
+        const y = h - padBot - e * plotH;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -462,22 +523,17 @@
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     pts.forEach((e, i) => {
-      const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
-      const y = h - pad - e * (h - pad * 2);
+      const x = padX + (i / (pts.length - 1)) * plotW;
+      const y = h - padBot - e * plotH;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     });
     ctx.stroke();
 
     const isTr = state.lang === "tr";
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = w < 330 ? "9.5px monospace" : "11px monospace";
-    ctx.textAlign = "left";
-    ctx.fillText(isTr ? "E0: %100 (3,647.58°/s) | Kesikli: PID" : "E0: 100% (3,647.58°/s) | Dashed: PID", pad + 4, pad + 10);
-    ctx.fillStyle = lineColor;
-    ctx.textAlign = "right";
-    ctx.fillText(`E10: ${(pts[pts.length - 1] * 100).toFixed(2)}% (-${adcs.energy_damped_pct}%)`, w - pad - 4, h - pad - 8);
-    ctx.textAlign = "left";
+    ctx.font = w < 330 ? "9.5px monospace" : "10.5px monospace";
+    drawChartBadge(ctx, isTr ? "E0: %100 (3,647.58°/s) | Kesikli: PID" : "E0: 100% (3,647.58°/s) | Dashed: PID", padX, 15, "#94a3b8", "left");
+    drawChartBadge(ctx, `E10: ${(pts[pts.length - 1] * 100).toFixed(2)}% (-${adcs.energy_damped_pct}%)`, w - padX, h - 8, lineColor, "right");
   }
 
   function drawFlightChart() {
@@ -490,12 +546,17 @@
     canvas.style.width = "100%";
     ctx.clearRect(0, 0, w, h);
 
-    const pad = 24;
+    const padX = 18;
+    const padTop = 28;
+    const padBot = 26;
+    const plotW = w - padX * 2;
+    const plotH = h - padTop - padBot;
+
     ctx.strokeStyle = "#1e293b";
     ctx.beginPath();
-    ctx.moveTo(pad, pad);
-    ctx.lineTo(pad, h - pad);
-    ctx.lineTo(w - pad, h - pad);
+    ctx.moveTo(padX, padTop);
+    ctx.lineTo(padX, h - padBot);
+    ctx.lineTo(w - padX, h - padBot);
     ctx.stroke();
 
     const samples = state.flightSamples || [];
@@ -505,8 +566,8 @@
       ctx.lineWidth = 2;
       ctx.beginPath();
       samples.forEach((s, i) => {
-        const x = pad + (i / (samples.length - 1)) * (w - pad * 2);
-        const y = h - pad - (s.alt_m / maxAlt) * (h - pad * 2);
+        const x = padX + (i / (samples.length - 1)) * plotW;
+        const y = h - padBot - (s.alt_m / maxAlt) * plotH;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -517,8 +578,8 @@
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       samples.forEach((s, i) => {
-        const x = pad + (i / (samples.length - 1)) * (w - pad * 2);
-        const y = h - pad - tNormFn(s.t_out_c) * (h - pad * 2);
+        const x = padX + (i / (samples.length - 1)) * plotW;
+        const y = h - padBot - tNormFn(s.t_out_c) * plotH;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
@@ -529,8 +590,8 @@
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         samples.forEach((s, i) => {
-          const x = pad + (i / (samples.length - 1)) * (w - pad * 2);
-          const y = h - pad - tNormFn(s.t_in_c) * (h - pad * 2);
+          const x = padX + (i / (samples.length - 1)) * plotW;
+          const y = h - padBot - tNormFn(s.t_in_c) * plotH;
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
@@ -539,14 +600,9 @@
     }
 
     const isTr = state.lang === "tr";
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = w < 330 ? "9.5px monospace" : "11px monospace";
-    ctx.textAlign = "left";
-    ctx.fillText(isTr ? "Zirve: 25.64 km (ISA) | 22.51 hPa" : "Peak: 25.64 km (ISA) | 22.51 hPa", pad + 4, pad + 12);
-    ctx.fillStyle = "#22c55e";
-    ctx.textAlign = "right";
-    ctx.fillText(isTr ? "Dış -54.50°C | İç -17.27°C (+37.23°C)" : "Ext -54.50°C | Int -17.27°C (+37.23°C)", w - pad - 4, h - pad - 8);
-    ctx.textAlign = "left";
+    ctx.font = w < 330 ? "9.5px monospace" : "10.5px monospace";
+    drawChartBadge(ctx, isTr ? "Zirve: 25.64 km (ISA) | 22.51 hPa" : "Peak: 25.64 km (ISA) | 22.51 hPa", padX, 15, "#38bdf8", "left");
+    drawChartBadge(ctx, isTr ? "Dış -54.50°C | İç -17.27°C (+37.23°C)" : "Ext -54.50°C | Int -17.27°C (+37.23°C)", w - padX, h - 8, "#22c55e", "right");
   }
 
   function renderGameChrome(res) {
@@ -641,22 +697,22 @@
       (v) => `${v.dose_krad} krad · ${v.ext_temp_min_c}°C / +${v.ext_temp_max_c}°C`);
 
     fillCards("launch-options", core.LAUNCH_SPECS, state.launch, (k) => { state.launch = k; },
-      (v) => `${isTr ? "Maks Kütle" : "Max"} ${v.max_mass_g} g · $${v.cost_usd.toLocaleString()} · ${v.allowed_orbits.join("/")}`);
+      (v) => `${isTr ? "Maks Kütle" : "Max"} ${v.max_mass_g} g · $${fmtNum(v.cost_usd)} · ${v.allowed_orbits.join("/")}`);
 
     fillCards("chassis-options", core.CHASSIS_SPECS, state.chassis, (k) => { state.chassis = k; },
-      (v) => `${v.mass_g} g · $${v.cost_usd.toLocaleString()} · ${v.von_mises_mpa} MPa · FS ${v.safety_factor}`);
+      (v) => `${v.mass_g} g · $${fmtNum(v.cost_usd)} · ${v.von_mises_mpa} MPa · FS ${v.safety_factor}`);
 
     fillCards("avionics-options", core.AVIONICS_SPECS, state.avionics, (k) => { state.avionics = k; },
       (v) => {
         const sramLabel = v.weight_sram_bytes === 0 ? (isTr ? "0 B SRAM (24 B Çekirdek)" : "0 B SRAM (24 B Seed)") : `${(v.weight_sram_bytes / 1e6).toFixed(0)} MB SRAM`;
-        return `${sramLabel} · ${v.power_w} W · ${v.mass_g} g · $${v.cost_usd.toLocaleString()}`;
+        return `${sramLabel} · ${v.power_w} W · ${v.mass_g} g · $${fmtNum(v.cost_usd)}`;
       });
 
     fillCards("eps-options", core.EPS_SPECS, state.eps, (k) => { state.eps = k; },
-      (v) => `${v.power_gen_1au_w} W @1AU · ${v.mass_g} g · $${v.cost_usd.toLocaleString()}`);
+      (v) => `${v.power_gen_1au_w} W @1AU · ${v.mass_g} g · $${fmtNum(v.cost_usd)}`);
 
     fillCards("comm-options", core.COMM_SPECS, state.comm, (k) => { state.comm = k; },
-      (v) => `${v.rate_mb_day_leo} MB/d (LEO) · ${v.power_w} W · ${v.mass_g} g · $${v.cost_usd.toLocaleString()}`);
+      (v) => `${v.rate_mb_day_leo} MB/d (LEO) · ${v.power_w} W · ${v.mass_g} g · $${fmtNum(v.cost_usd)}`);
 
     const payBox = document.getElementById("payload-options");
     payBox.innerHTML = "";
@@ -665,7 +721,7 @@
       const btn = document.createElement("button");
       btn.className = "opt-card" + (checked ? " selected" : "");
       btn.innerHTML = `<span class="title">${checked ? "[✓] " : "[ ] "}${isTr ? v.name_tr : v.name_en}</span>
-        <span class="sub">+${v.science_pts} Sci · ${v.mass_g} g · ${v.power_w} W · ${v.data_mb_day} MB/d · $${v.cost_usd.toLocaleString()}</span>`;
+        <span class="sub">+${v.science_pts} Sci · ${v.mass_g} g · ${v.power_w} W · ${v.data_mb_day} MB/d · $${fmtNum(v.cost_usd)}</span>`;
       btn.onclick = () => {
         if (checked) state.payloads = state.payloads.filter((item) => item !== k);
         else state.payloads = state.payloads.concat([k]);
@@ -818,7 +874,9 @@
     const srcLabel = isTr
       ? (swData.source && swData.source.includes("Live") ? "Canlı NOAA SWPC + NASA DONKI + PC STAC" : "Doğrulanmış Anlık Veri (NOAA SWPC + NASA DONKI)")
       : (swData.source || "NOAA SWPC Live");
-    let html = `<strong>${srcLabel}</strong><br/>GOES &ge;10 MeV: <code>${swData.goes_proton_10mev_pfu} pfu</code> · Kp: <code>${swData.kp_index}</code>`;
+    const pfuRaw = Number(swData.goes_proton_10mev_pfu);
+    const pfuFmt = Number.isFinite(pfuRaw) ? pfuRaw.toFixed(2) : swData.goes_proton_10mev_pfu;
+    let html = `<strong>${srcLabel}</strong><br/>GOES &ge;10 MeV: <code>${pfuFmt} pfu</code> · Kp: <code>${swData.kp_index}</code>`;
     if (donkiList.length > 0 && donkiList[donkiList.length - 1].gstID) {
       html += `<br/>DONKI GST: <code>${donkiList[donkiList.length - 1].gstID}</code>`;
     }
@@ -855,8 +913,8 @@
         : `SEU Bit #${bitIdx} flipped -> UNPROTECTED 64 MB Weight SRAM CORRUPTED! (${res.bit_flips_per_day} flips/day, attitude drift risk)`;
     } else {
       el.textContent = isTr
-        ? `SEU Bit #${bitIdx} bozuldu -> TMR 3'lü oylama düzeltti (${res.power_w} W / $${res.total_cost_usd.toLocaleString()} ek maliyet)`
-        : `SEU Bit #${bitIdx} flipped -> TMR triple-voted (${res.power_w} W / $${res.total_cost_usd.toLocaleString()} penalty, valid=${valid})`;
+        ? `SEU Bit #${bitIdx} bozuldu -> TMR 3'lü oylama düzeltti (${res.power_w} W / $${fmtNum(res.total_cost_usd)} ek maliyet)`
+        : `SEU Bit #${bitIdx} flipped -> TMR triple-voted (${res.power_w} W / $${fmtNum(res.total_cost_usd)} penalty, valid=${valid})`;
     }
   }
 
@@ -865,6 +923,10 @@
     document.documentElement.lang = state.lang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
+      if (key === "hud_hint" && ("ontouchstart" in window || navigator.maxTouchPoints > 0)) {
+        el.textContent = dict.hud_hint_touch || dict.hud_hint;
+        return;
+      }
       if (dict[key]) el.textContent = dict[key];
     });
     const pdfBtn = document.querySelector('[data-i18n="btn_pdf"]');
@@ -922,7 +984,7 @@
     massEl.textContent = `${res.payload_margin_g} g`;
     massEl.className = "k-val " + (res.structural_ok && res.payload_margin_g >= 500 ? "k-good" : "k-warn");
 
-    document.getElementById("val-power").textContent = `${res.power_w} W / $${res.total_cost_usd.toLocaleString()}`;
+    document.getElementById("val-power").textContent = `${res.power_w} W / $${fmtNum(res.total_cost_usd)}`;
     document.getElementById("val-adcs").textContent = `${res.adcs.energy_damped_pct}% (μ=${res.adcs.mu})`;
 
     const guardEl = document.getElementById("val-guard");
@@ -990,7 +1052,7 @@
         <td class="mono">${r.score}</td>
         <td>CML-${r.cml}</td>
         <td>${r.survival}%</td>
-        <td class="mono">$${Number(r.cost).toLocaleString()}</td>
+        <td class="mono">$${fmtNum(r.cost)}</td>
       </tr>`).join("");
     return `
       <table class="lb-table">
@@ -1169,6 +1231,8 @@
 
     document.getElementById("btn-launch").onclick = runLaunchSimulation;
     document.getElementById("btn-launch-2").onclick = runLaunchSimulation;
+    const dockLaunch = document.getElementById("btn-dock-launch");
+    if (dockLaunch) dockLaunch.onclick = runLaunchSimulation;
     document.getElementById("btn-guide").onclick = showCubeSat101Modal;
     document.getElementById("btn-lb").onclick = () => {
       openModal(state.lang === "tr" ? "Görev Tasarımı Skor Tablosu" : "Mission Design Leaderboard", `<div id="modal-lb-wrap">${renderLeaderboardHtml(getLeaderboard())}</div>`);
@@ -1185,9 +1249,18 @@
          <div class="hex-box">${url}</div>`
       );
     };
+    const modalOverlay = document.getElementById("modal-overlay");
     document.getElementById("btn-modal-close").onclick = () => {
-      document.getElementById("modal-overlay").classList.remove("open");
+      modalOverlay.classList.remove("open");
     };
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) modalOverlay.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalOverlay.classList.contains("open")) {
+        modalOverlay.classList.remove("open");
+      }
+    });
 
     initThree();
     updateAll();

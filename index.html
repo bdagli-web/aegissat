@@ -3,10 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AegisSat — Space Mission Design Game | NASA Space Apps 2026</title>
-  <meta name="description" content="Interactive Space Mission Design Game & 3D CubeSat Survivability Simulator uniting KÜPSAT-01 TRL-7 heritage, IAC 2026 shielding, and WERR 24-Byte Zero-SRAM avionics." />
+  <title>AegisSat — Space Mission Design Game | NASA Space Apps 2026 Global Nominee</title>
+  <meta name="description" content="Interactive Space Mission Design Game & 3D CubeSat Survivability Simulator uniting KÜPSAT-01 TRL-7 heritage, IAC 2026 shielding, and WERR 24-Byte Constant-Storage 0-SRAM avionics." />
+  <meta name="theme-color" content="#050811" />
+  <link rel="canonical" href="https://aegissat.space/" />
+  <link rel="icon" type="image/jpeg" href="assets/aegissat_mission_patch.jpg" />
+  <link rel="apple-touch-icon" href="assets/aegissat_mission_patch.jpg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aegissat.space/" />
+  <meta property="og:title" content="AegisSat — NASA Space Apps 2026 Global Nominee | 3D Mission Design Game" />
+  <meta property="og:description" content="Playable 3D CubeSat Mission Architecture Simulator built on KÜPSAT-01 TRL-7 flight heritage, IAC 2026 tri-hybrid chassis, and 24-Byte 0-SRAM avionics." />
+  <meta property="og:image" content="https://aegissat.space/assets/aegissat_mission_patch.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AegisSat — NASA Space Apps 2026 Global Nominee | 3D Mission Design Game" />
+  <meta name="twitter:description" content="Playable 3D CubeSat Mission Architecture Simulator: KÜPSAT-01 TRL-7 heritage, IAC 2026 shielding, 24-Byte 0-SRAM avionics & live NOAA/NASA DONKI data." />
+  <meta name="twitter:image" content="https://aegissat.space/assets/aegissat_mission_patch.jpg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261115e" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261210a" />
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
@@ -26,7 +39,7 @@
       <a class="btn" href="demo/slides_en.html" data-i18n="btn_slides">Slides (EN)</a>
       <a class="btn" href="demo/slides_tr.html" data-i18n="btn_slides_alt">Sunum (TR)</a>
       <a class="btn" href="docs/AegisSat_Presentation_EN.pdf" target="_blank" rel="noopener" data-i18n="btn_pdf">Deck PDF</a>
-      <a class="btn" href="https://www.spaceappschallenge.org/2026/find-a-team/aegissat/" target="_blank" rel="noopener" style="border-color:#eab308;color:#fde047;">Global Nominee</a>
+      <a class="btn nominee-btn" href="https://www.spaceappschallenge.org/2026/find-a-team/aegissat/" target="_blank" rel="noopener" data-i18n="btn_nominee">Global Nominee</a>
       <a class="btn" href="https://github.com/bdagli-web/aegissat" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
@@ -44,7 +57,7 @@
 
   <main class="layout">
     <!-- Left: 4-Segment NASA Mission Configurator -->
-    <section class="panel">
+    <section id="panel-config" class="panel panel-config">
       <h2 data-i18n="h_config">1. Mission Design &amp; NASA Segments</h2>
 
       <div class="opt-group">
@@ -95,7 +108,7 @@
     </section>
 
     <!-- Center: Dual 3D View (CubeSat Hardware Twin <-> Mission Viz 3D Trajectory) & Live Resource Gauges -->
-    <section class="panel">
+    <section id="panel-sim" class="panel panel-sim">
       <div class="viz-switch">
         <h2 data-i18n="h_sim">2. 3D Spacecraft Twin &amp; Mission Viz Orbit</h2>
         <div style="display:flex; gap:0.4rem;">
@@ -131,7 +144,7 @@
     </section>
 
     <!-- Right: Game Score, 8 Constraint Gates, Telemetry & 24B WERR -->
-    <section class="panel">
+    <section id="panel-score" class="panel panel-score">
       <h2 data-i18n="h_telemetry">3. Mission Score, Gates &amp; 24B WERR</h2>
 
       <div id="score-banner" class="score-banner">
@@ -180,13 +193,21 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="modal-title" style="color:var(--accent);font-size:1.15rem;">Mission Launch Simulation</h2>
-        <button id="btn-modal-close" class="btn">Close</button>
+        <button id="btn-modal-close" class="btn" data-i18n="btn_close">Close</button>
       </div>
       <div id="modal-body" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
     </div>
   </div>
 
-  <script src="assets/js/werr_aegissat_core.js?v=20261115e"></script>
-  <script src="assets/js/app.js?v=20261115e"></script>
+  <!-- Mobile Quick-Navigation Dock (Visible on Mobile/Tablet <= 900px) -->
+  <nav class="mobile-dock" aria-label="Mobile quick navigation">
+    <a href="#panel-sim" class="dock-btn" data-i18n="dock_3d">3D Twin</a>
+    <a href="#panel-config" class="dock-btn" data-i18n="dock_cfg">Config</a>
+    <a href="#panel-score" class="dock-btn" data-i18n="dock_score">Score</a>
+    <button id="btn-dock-launch" type="button" class="dock-btn launch" data-i18n="dock_launch">Launch!</button>
+  </nav>
+
+  <script src="assets/js/werr_aegissat_core.js?v=20261210a"></script>
+  <script src="assets/js/app.js?v=20261210a"></script>
 </body>
 </html>
