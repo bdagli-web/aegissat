@@ -200,6 +200,9 @@
     flightSamples: null,
     swData: null,
     snapJson: null,
+    remoteLeaderboard: null,
+    lbStorage: "local",
+    lbLiveCount: 0,
   };
 
   function loadShareHash() {
@@ -1062,21 +1065,89 @@
     document.getElementById("modal-overlay").classList.add("open");
   }
 
-  function getLeaderboard() {
-    try {
-      const raw = localStorage.getItem("aegissat_leaderboard_v3");
-      if (raw) return JSON.parse(raw);
-    } catch (_) {}
-    return SEED_LEADERBOARD.slice();
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  function saveScoreToLeaderboard(entry) {
+  function getLocalPlayerRuns() {
+    try {
+      const raw = localStorage.getItem("aegissat_local_runs_v3");
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveLocalPlayerRun(entry) {
+    const runs = getLocalPlayerRuns();
+    runs.push(Object.assign({ kind: "local" }, entry));
+    runs.sort((a, b) => b.score - a.score);
+    try { localStorage.setItem("aegissat_local_runs_v3", JSON.stringify(runs.slice(0, 16))); } catch (_) {}
+  }
+
+  function getLeaderboard() {
+    const refs = SEED_LEADERBOARD.map((r) => Object.assign({ kind: "ref" }, r));
+    const players = Array.isArray(state.remoteLeaderboard)
+      ? state.remoteLeaderboard.map((r) => Object.assign({ kind: "player" }, r))
+      : getLocalPlayerRuns();
+    const merged = players.concat(refs);
+    merged.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.survival !== a.survival) return b.survival - a.survival;
+      return (a.cost || 0) - (b.cost || 0);
+    });
+    return merged.slice(0, 30);
+  }
+
+  async function fetchRemoteLeaderboard() {
+    try {
+      const resp = await fetch("/api/leaderboard", { cache: "no-store" });
+      if (!resp.ok) return false;
+      const data = await resp.json();
+      if (data && data.ok && data.storage === "cloudflare-kv" && Array.isArray(data.entries)) {
+        state.remoteLeaderboard = data.entries;
+        state.lbStorage = "cloudflare-kv";
+        state.lbLiveCount = Number(data.live_count || data.entries.length);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function refreshLeaderboardWrap() {
+    const wrap = document.getElementById("modal-lb-wrap");
+    if (!wrap) return;
     const lb = getLeaderboard();
-    lb.push(entry);
-    lb.sort((a, b) => b.score - a.score);
-    const trimmed = lb.slice(0, 16);
-    try { localStorage.setItem("aegissat_leaderboard_v3", JSON.stringify(trimmed)); } catch (_) {}
-    return trimmed;
+    wrap.innerHTML = renderLeaderboardHtml(lb);
+    bindLeaderboardActions(lb);
+  }
+
+  async function submitScoreToLeaderboard(teamName, cfg, coopSigned) {
+    try {
+      const resp = await fetch("/api/leaderboard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ team: teamName, cfg, coop_signed: Boolean(coopSigned) }),
+      });
+      const data = await resp.json().catch(() => null);
+      if (resp.ok && data && data.ok && Array.isArray(data.entries)) {
+        state.remoteLeaderboard = data.entries;
+        state.lbStorage = "cloudflare-kv";
+        state.lbLiveCount = Number(data.live_count || data.entries.length);
+        return { ok: true, mode: "live", saved: data.saved };
+      }
+      if (data && data.error) {
+        return { ok: false, error: data.error };
+      }
+    } catch (_) {}
+    return { ok: false, error: "offline" };
   }
 
   function applyDesignConfig(cfg) {
@@ -1113,24 +1184,40 @@
 
   function renderLeaderboardHtml(lb) {
     const isTr = state.lang === "tr";
-    const note = isTr
-      ? "AegisCore fizik motoruyla doğrulanmış 10 referans görev mimarisi (Ref) ve sizin yerel kayıtlı görev skorlarınız. Herhangi bir mimariyi 3B simülatöre yüklemek için Yükle'ye tıklayın:"
-      : "10 physics-verified reference mission architectures (computed by AegisCore) plus your locally saved runs. Click Load to inspect any architecture live in the 3D simulator:";
-    const rows = lb.map((r, i) => `
+    const isLive = state.lbStorage === "cloudflare-kv";
+    const statusPill = isLive
+      ? `<span class="lb-badge live">${isTr ? "CANLI SUNUCU · KV" : "LIVE GLOBAL · KV"}</span><span>${isTr ? `${state.lbLiveCount} gerçek oyuncu kaydı + 10 AegisCore referansı` : `${state.lbLiveCount} verified player run(s) + 10 AegisCore references`}</span>`
+      : `<span class="lb-badge local">${isTr ? "YEREL MOD" : "LOCAL MODE"}</span><span>${isTr ? "10 AegisCore referans mimarisi + yerel kayıtlarınız" : "10 physics-verified AegisCore references + local runs"}</span>`;
+    const hint = isTr
+      ? "Herhangi bir mimariyi 3B simülatöre yüklemek için Yükle'ye tıklayın."
+      : "Click Load to inspect any architecture live in the 3D simulator.";
+    const rows = lb.map((r, i) => {
+      const kind = r.kind || "ref";
+      const badge = kind === "player"
+        ? `<span class="lb-badge live">LIVE${r.country ? "·" + escHtml(r.country) : ""}</span>`
+        : kind === "local"
+          ? `<span class="lb-badge local">LOCAL</span>`
+          : `<span class="lb-badge ref">REF</span>`;
+      const displayTeam = escHtml(String(r.team || "").replace(/^Ref:\s*/i, ""));
+      return `
       <tr>
         <td>#${i + 1}</td>
-        <td><strong>${r.team}</strong></td>
-        <td>${r.scenario}</td>
+        <td>${badge}<strong>${displayTeam}</strong></td>
+        <td>${escHtml(r.scenario)}</td>
         <td class="mono">${r.score}</td>
         <td>CML-${r.cml}</td>
         <td>${r.survival}%</td>
         <td class="mono">$${fmtNum(r.cost)}</td>
         <td>${r.cfg ? `<button type="button" class="btn" style="padding:0.2rem 0.55rem;min-height:28px;font-size:0.72rem;" data-lb-load="${i}">${isTr ? "Yükle" : "Load"}</button>` : "—"}</td>
-      </tr>`).join("");
+      </tr>`;
+    }).join("");
     return `
-      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.55rem;">${note}</p>
+      <div class="lb-status-bar">
+        <div>${statusPill}</div>
+        <div>${hint}</div>
+      </div>
       <table class="lb-table">
-        <thead><tr><th>#</th><th>${isTr ? "Mimari / Takım" : "Architecture / Team"}</th><th>${isTr ? "Senaryo" : "Scenario"}</th><th>${isTr ? "Skor" : "Score"}</th><th>CML</th><th>${isTr ? "Sağkalım" : "Survival"}</th><th>${isTr ? "Bütçe" : "Cost"}</th><th>${isTr ? "İncele" : "Inspect"}</th></tr></thead>
+        <thead><tr><th>#</th><th>${isTr ? "Mimari / Oyuncu" : "Architecture / Player"}</th><th>${isTr ? "Senaryo" : "Scenario"}</th><th>${isTr ? "Skor" : "Score"}</th><th>CML</th><th>${isTr ? "Sağkalım" : "Survival"}</th><th>${isTr ? "Bütçe" : "Cost"}</th><th>${isTr ? "İncele" : "Inspect"}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
   }
@@ -1150,6 +1237,12 @@
       { en: "Command Uplink Spoof Injection", tr: "Komut Hattı Sahte Telemetri Enjeksiyonu", ok: res.gates.rad_cyber_ok },
     ];
     const pickedEvent = evList[Math.floor(Math.random() * evList.length)];
+
+    let savedCallsign = "";
+    try { savedCallsign = localStorage.getItem("aegissat_callsign") || ""; } catch (_) {}
+    const defaultCallsign = savedCallsign || (state.coopEnabled
+      ? `${state.roleNames.cmdr || "Team"}+${Object.keys(state.roleNames).length - 1}`
+      : `Commander-${res.avionics}`);
 
     const stepsHtml = `
       <div class="timeline-list">
@@ -1174,16 +1267,18 @@
           ${res.science_points} pts · ${res.data_gen_mb_day}/${res.data_cap_mb_day} MB/d · Margin ${res.power_margin_w} W
         </div>
       </div>
-      <div class="score-banner" style="margin-top:0.5rem;">
+      <div class="score-banner" style="margin-top:0.5rem;flex-wrap:wrap;">
         <div>
           <div style="font-size:0.75rem;color:var(--muted);">${isTr ? "GÖREV SONUCU" : "FINAL MISSION VERDICT"}</div>
           <div style="font-size:1.35rem;font-weight:800;color:${res.mission_success ? "#22c55e" : "#ef4444"}">
             ${res.mission_success ? (isTr ? "GÖREV BAŞARILI · CML-" : "MISSION SUCCESS · CML-") + res.cml_level : (isTr ? "GÖREV REVİZYONU GEREKLİ · CML-" : "NEEDS DESIGN ITERATION · CML-") + res.cml_level}
             (${finalScore} / 1000)
           </div>
+          <div id="lb-save-feedback" class="lb-feedback"></div>
         </div>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-          <button id="btn-save-lb" class="btn primary">${isTr ? "Skoru Kaydet" : "Save to Leaderboard"}</button>
+        <div class="lb-save-row">
+          <input id="lb-team-input" class="lb-input" type="text" maxlength="36" value="${escHtml(defaultCallsign)}" placeholder="${isTr ? "Çağrı adı / Takım..." : "Callsign / Team name..."}" aria-label="${isTr ? "Takım veya çağrı adı" : "Callsign or team name"}" />
+          <button id="btn-save-lb" class="btn primary">${isTr ? "Canlı Tabloya Kaydet" : "Publish Score"}</button>
           <button id="btn-print-rpt" class="btn">${isTr ? "Rapor Yazdır" : "Print Report"}</button>
         </div>
       </div>
@@ -1192,26 +1287,61 @@
     const initialLb = getLeaderboard();
     openModal(isTr ? "Görev Fırlatma Simülasyonu & Sonuç Raporu" : "Mission Launch Simulation & After-Action Report", stepsHtml);
     bindLeaderboardActions(initialLb);
+    fetchRemoteLeaderboard().then((ok) => { if (ok) refreshLeaderboardWrap(); });
 
-    document.getElementById("btn-save-lb").onclick = () => {
-      const teamName = state.coopEnabled
-        ? `${state.roleNames.cmdr || "Team"}+${Object.keys(state.roleNames).length - 1}`
-        : `Commander-${res.avionics}`;
-      const updated = saveScoreToLeaderboard({
-        team: teamName,
-        scenario: res.scenario,
-        score: finalScore,
-        cml: res.cml_level,
-        survival: res.survival_score_pct,
-        cost: res.total_mission_cost_usd,
-        cfg: {
-          sc: state.scenario, orb: state.orbit, lv: state.launch, ch: state.chassis,
-          av: state.avionics, eps: state.eps, cm: state.comm, pay: state.payloads.slice(),
-          st: state.solarStorm, sp: state.spoofAttack,
-        },
-      });
-      document.getElementById("modal-lb-wrap").innerHTML = renderLeaderboardHtml(updated);
-      bindLeaderboardActions(updated);
+    const saveBtn = document.getElementById("btn-save-lb");
+    const teamInput = document.getElementById("lb-team-input");
+    const fbEl = document.getElementById("lb-save-feedback");
+
+    saveBtn.onclick = async () => {
+      const teamName = (teamInput ? teamInput.value : defaultCallsign).trim();
+      if (teamName.length < 2) {
+        fbEl.className = "lb-feedback err";
+        fbEl.textContent = isTr ? "Lütfen en az 2 karakterlik bir çağrı adı / takım adı girin." : "Please enter a callsign or team name (min 2 chars).";
+        return;
+      }
+      try { localStorage.setItem("aegissat_callsign", teamName); } catch (_) {}
+      const cfg = {
+        sc: state.scenario, orb: state.orbit, lv: state.launch, ch: state.chassis,
+        av: state.avionics, eps: state.eps, cm: state.comm, pay: state.payloads.slice(),
+        st: state.solarStorm, sp: state.spoofAttack,
+      };
+      const coopSigned = coopBonus > 0;
+      saveBtn.disabled = true;
+      saveBtn.textContent = isTr ? "Doğrulanıyor..." : "Verifying...";
+      fbEl.className = "lb-feedback";
+      fbEl.textContent = "";
+
+      const resPost = await submitScoreToLeaderboard(teamName, cfg, coopSigned);
+      saveBtn.disabled = false;
+      saveBtn.textContent = isTr ? "Canlı Tabloya Kaydet" : "Publish Score";
+
+      if (resPost.ok) {
+        fbEl.className = "lb-feedback";
+        fbEl.textContent = isTr
+          ? `AegisCore sunucusunda doğrulandı ve canlı küresel tabloya kaydedildi (${resPost.saved.score} / 1000).`
+          : `Verified server-side by AegisCore and published to the live global board (${resPost.saved.score} / 1000).`;
+        refreshLeaderboardWrap();
+      } else if (resPost.error === "rate_limited") {
+        fbEl.className = "lb-feedback err";
+        fbEl.textContent = isTr ? "Saatlik kayıt sınırına ulaşıldı. Daha sonra tekrar deneyin." : "Hourly submission limit reached. Please try again later.";
+      } else if (resPost.error === "invalid_team_name") {
+        fbEl.className = "lb-feedback err";
+        fbEl.textContent = isTr ? "Geçersiz takım adı (URL içermeyen 2–36 karakter kullanın)." : "Invalid name (use 2–36 chars without URLs).";
+      } else {
+        saveLocalPlayerRun({
+          team: teamName,
+          scenario: res.scenario,
+          score: finalScore,
+          cml: res.cml_level,
+          survival: res.survival_score_pct,
+          cost: res.total_mission_cost_usd,
+          cfg,
+        });
+        fbEl.className = "lb-feedback";
+        fbEl.textContent = isTr ? "Çevrimdışı/yerel modda tarayıcıya kaydedildi." : "Saved locally in browser (offline/local mode).";
+        refreshLeaderboardWrap();
+      }
     };
     document.getElementById("btn-print-rpt").onclick = () => window.print();
   }
@@ -1287,6 +1417,8 @@
       state.swData = null;
       renderSpaceWeather();
     }
+
+    fetchRemoteLeaderboard();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -1320,6 +1452,7 @@
       const lb = getLeaderboard();
       openModal(state.lang === "tr" ? "Görev Tasarımı Skor Tablosu" : "Mission Design Leaderboard", `<div id="modal-lb-wrap">${renderLeaderboardHtml(lb)}</div>`);
       bindLeaderboardActions(lb);
+      fetchRemoteLeaderboard().then((ok) => { if (ok) refreshLeaderboardWrap(); });
     };
     document.getElementById("btn-share").onclick = () => {
       const url = makeShareUrl();
