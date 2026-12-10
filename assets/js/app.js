@@ -205,20 +205,24 @@
     lbLiveCount: 0,
   };
 
+  const hasOwn = (obj, k) => typeof k === "string" && Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, k);
+
   function loadShareHash() {
     try {
       if (window.location.hash && window.location.hash.startsWith("#design=")) {
         const b64 = decodeURIComponent(window.location.hash.slice(8));
+        if (b64.length > 2048) return;
         const parsed = JSON.parse(atob(b64));
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
         const core = window.AegisCore;
-        if (parsed.sc && core.SCENARIO_SPECS[parsed.sc]) state.scenario = parsed.sc;
-        if (parsed.ch && core.CHASSIS_SPECS[parsed.ch]) state.chassis = parsed.ch;
-        if (parsed.av && core.AVIONICS_SPECS[parsed.av]) state.avionics = parsed.av;
-        if (parsed.orb && core.ORBIT_SPECS[parsed.orb]) state.orbit = parsed.orb;
-        if (parsed.lv && core.LAUNCH_SPECS[parsed.lv]) state.launch = parsed.lv;
-        if (parsed.eps && core.EPS_SPECS[parsed.eps]) state.eps = parsed.eps;
-        if (parsed.cm && core.COMM_SPECS[parsed.cm]) state.comm = parsed.cm;
-        if (Array.isArray(parsed.pay)) state.payloads = parsed.pay.filter((k) => !!core.PAYLOAD_SPECS[k]);
+        if (hasOwn(core.SCENARIO_SPECS, parsed.sc)) state.scenario = parsed.sc;
+        if (hasOwn(core.CHASSIS_SPECS, parsed.ch)) state.chassis = parsed.ch;
+        if (hasOwn(core.AVIONICS_SPECS, parsed.av)) state.avionics = parsed.av;
+        if (hasOwn(core.ORBIT_SPECS, parsed.orb)) state.orbit = parsed.orb;
+        if (hasOwn(core.LAUNCH_SPECS, parsed.lv)) state.launch = parsed.lv;
+        if (hasOwn(core.EPS_SPECS, parsed.eps)) state.eps = parsed.eps;
+        if (hasOwn(core.COMM_SPECS, parsed.cm)) state.comm = parsed.cm;
+        if (Array.isArray(parsed.pay)) state.payloads = parsed.pay.filter((k) => hasOwn(core.PAYLOAD_SPECS, k));
         if (typeof parsed.st === "boolean") state.solarStorm = parsed.st;
         if (typeof parsed.sp === "boolean") state.spoofAttack = parsed.sp;
       }
@@ -1151,16 +1155,16 @@
   }
 
   function applyDesignConfig(cfg) {
-    if (!cfg) return;
+    if (!cfg || typeof cfg !== "object") return;
     const core = window.AegisCore;
-    if (cfg.sc && core.SCENARIO_SPECS[cfg.sc]) state.scenario = cfg.sc;
-    if (cfg.ch && core.CHASSIS_SPECS[cfg.ch]) state.chassis = cfg.ch;
-    if (cfg.av && core.AVIONICS_SPECS[cfg.av]) state.avionics = cfg.av;
-    if (cfg.orb && core.ORBIT_SPECS[cfg.orb]) state.orbit = cfg.orb;
-    if (cfg.lv && core.LAUNCH_SPECS[cfg.lv]) state.launch = cfg.lv;
-    if (cfg.eps && core.EPS_SPECS[cfg.eps]) state.eps = cfg.eps;
-    if (cfg.cm && core.COMM_SPECS[cfg.cm]) state.comm = cfg.cm;
-    if (Array.isArray(cfg.pay)) state.payloads = cfg.pay.filter((k) => !!core.PAYLOAD_SPECS[k]);
+    if (hasOwn(core.SCENARIO_SPECS, cfg.sc)) state.scenario = cfg.sc;
+    if (hasOwn(core.CHASSIS_SPECS, cfg.ch)) state.chassis = cfg.ch;
+    if (hasOwn(core.AVIONICS_SPECS, cfg.av)) state.avionics = cfg.av;
+    if (hasOwn(core.ORBIT_SPECS, cfg.orb)) state.orbit = cfg.orb;
+    if (hasOwn(core.LAUNCH_SPECS, cfg.lv)) state.launch = cfg.lv;
+    if (hasOwn(core.EPS_SPECS, cfg.eps)) state.eps = cfg.eps;
+    if (hasOwn(core.COMM_SPECS, cfg.cm)) state.comm = cfg.cm;
+    if (Array.isArray(cfg.pay)) state.payloads = cfg.pay.filter((k) => hasOwn(core.PAYLOAD_SPECS, k));
     if (typeof cfg.st === "boolean") state.solarStorm = cfg.st;
     if (typeof cfg.sp === "boolean") state.spoofAttack = cfg.sp;
     state.seuEvent = null;
@@ -1186,8 +1190,8 @@
     const isTr = state.lang === "tr";
     const isLive = state.lbStorage === "cloudflare-kv";
     const statusPill = isLive
-      ? `<span class="lb-badge live">${isTr ? "CANLI SUNUCU · KV" : "LIVE GLOBAL · KV"}</span><span>${isTr ? `${state.lbLiveCount} gerçek oyuncu kaydı + 10 AegisCore referansı` : `${state.lbLiveCount} verified player run(s) + 10 AegisCore references`}</span>`
-      : `<span class="lb-badge local">${isTr ? "YEREL MOD" : "LOCAL MODE"}</span><span>${isTr ? "10 AegisCore referans mimarisi + yerel kayıtlarınız" : "10 physics-verified AegisCore references + local runs"}</span>`;
+      ? `<span class="lb-badge live">${isTr ? "CANLI SUNUCU · KV" : "LIVE GLOBAL · KV"}</span> <span>${isTr ? `${state.lbLiveCount} gerçek oyuncu kaydı + 10 AegisCore referansı` : `${state.lbLiveCount} verified player run(s) + 10 AegisCore references`}</span>`
+      : `<span class="lb-badge local">${isTr ? "YEREL MOD" : "LOCAL MODE"}</span> <span>${isTr ? "10 AegisCore referans mimarisi + yerel kayıtlarınız" : "10 physics-verified AegisCore references + local runs"}</span>`;
     const hint = isTr
       ? "Herhangi bir mimariyi 3B simülatöre yüklemek için Yükle'ye tıklayın."
       : "Click Load to inspect any architecture live in the 3D simulator.";

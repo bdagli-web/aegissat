@@ -17,13 +17,18 @@ const AegisCore = AegisCoreModule && AegisCoreModule.evaluateGameMission
 
 const KV_KEY = "aegissat:leaderboard:v1";
 const MAX_PLAYER_ENTRIES = 40;
-const RATE_LIMIT_MAX_PER_HOUR = 12;
+const RATE_LIMIT_MAX_PER_HOUR = 25;
+const MAX_BODY_BYTES = 4096;
+
+const hasOwn = (obj, key) =>
+  typeof key === "string" && Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, key);
 
 const CORS_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
+  "X-Content-Type-Options": "nosniff",
   "Cache-Control": "no-store",
 };
 
@@ -32,28 +37,38 @@ function jsonResp(payload, status = 200) {
 }
 
 function sanitizeTeamName(raw) {
-  const cleaned = String(raw || "")
-    .replace(/[<>&"'`\r\n\t]/g, " ")
+  if (typeof raw !== "string") return "";
+  // Reject HTML tags, script/event-handler payloads, and URLs outright
+  if (/[<>]/.test(raw)) return "";
+  if (/javascript:|data:|vbscript:|on[a-z]+\s*=/i.test(raw)) return "";
+  if (/https?:\/\/|www\./i.test(raw)) return "";
+  const cleaned = raw
+    .replace(/[\u0000-\u001F\u007F"'`]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (!cleaned) return "";
-  if (/https?:\/\/|www\./i.test(cleaned)) return "";
+  if (cleaned.length < 2) return "";
   return cleaned.slice(0, 36);
 }
 
 function validateConfig(cfg) {
-  if (!cfg || typeof cfg !== "object") return null;
-  const sc = AegisCore.SCENARIO_SPECS[cfg.sc] ? cfg.sc : null;
-  const orb = AegisCore.ORBIT_SPECS[cfg.orb] ? cfg.orb : null;
-  const lv = AegisCore.LAUNCH_SPECS[cfg.lv] ? cfg.lv : null;
-  const ch = AegisCore.CHASSIS_SPECS[cfg.ch] ? cfg.ch : null;
-  const av = AegisCore.AVIONICS_SPECS[cfg.av] ? cfg.av : null;
-  const eps = AegisCore.EPS_SPECS[cfg.eps] ? cfg.eps : null;
-  const cm = AegisCore.COMM_SPECS[cfg.cm] ? cfg.cm : null;
+  if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) return null;
+  const sc = hasOwn(AegisCore.SCENARIO_SPECS, cfg.sc) ? cfg.sc : null;
+  const orb = hasOwn(AegisCore.ORBIT_SPECS, cfg.orb) ? cfg.orb : null;
+  const lv = hasOwn(AegisCore.LAUNCH_SPECS, cfg.lv) ? cfg.lv : null;
+  const ch = hasOwn(AegisCore.CHASSIS_SPECS, cfg.ch) ? cfg.ch : null;
+  const av = hasOwn(AegisCore.AVIONICS_SPECS, cfg.av) ? cfg.av : null;
+  const eps = hasOwn(AegisCore.EPS_SPECS, cfg.eps) ? cfg.eps : null;
+  const cm = hasOwn(AegisCore.COMM_SPECS, cfg.cm) ? cfg.cm : null;
   if (!sc || !orb || !lv || !ch || !av || !eps || !cm) return null;
 
+  if (cfg.pay !== undefined && !Array.isArray(cfg.pay)) return null;
   const rawPay = Array.isArray(cfg.pay) ? cfg.pay : [];
-  const pay = [...new Set(rawPay.filter((k) => Boolean(AegisCore.PAYLOAD_SPECS[k])))].slice(0, 5);
+  if (rawPay.length > 8) return null;
+  const pay = [];
+  for (const k of rawPay) {
+    if (!hasOwn(AegisCore.PAYLOAD_SPECS, k)) return null;
+    if (!pay.includes(k)) pay.push(k);
+  }
   const st = Boolean(cfg.st);
   const sp = Boolean(cfg.sp);
 
@@ -119,9 +134,19 @@ export async function onRequestPost(context) {
     return jsonResp({ ok: false, error: "kv_not_bound" }, 503);
   }
 
+  let rawText = "";
+  try {
+    rawText = await context.request.text();
+  } catch (_) {
+    return jsonResp({ ok: false, error: "invalid_body" }, 400);
+  }
+  if (rawText.length > MAX_BODY_BYTES) {
+    return jsonResp({ ok: false, error: "payload_too_large" }, 413);
+  }
+
   let body;
   try {
-    body = await context.request.json();
+    body = JSON.parse(rawText);
   } catch (_) {
     return jsonResp({ ok: false, error: "invalid_json" }, 400);
   }
@@ -165,6 +190,9 @@ export async function onRequestPost(context) {
 
   const coopBonus = Boolean(body && body.coop_signed) ? 50 : 0;
   const verifiedScore = Math.min(1000, Number(res.game_score) + coopBonus);
+  if (!Number.isFinite(verifiedScore) || !Number.isFinite(Number(res.total_mission_cost_usd))) {
+    return jsonResp({ ok: false, error: "computation_error" }, 400);
+  }
   const country = (context.request.cf && context.request.cf.country) || "";
 
   const record = {

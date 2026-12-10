@@ -80,6 +80,7 @@ export async function onRequestGet() {
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
           "Cache-Control": "public, max-age=900",
         },
       }

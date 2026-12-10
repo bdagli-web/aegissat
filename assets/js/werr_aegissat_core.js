@@ -596,7 +596,9 @@
 
     const uniquePayloads = [];
     (payloadKeys || []).forEach((k) => {
-      if (PAYLOAD_SPECS[k] && uniquePayloads.indexOf(k) === -1) uniquePayloads.push(k);
+      if (typeof k === "string" && Object.prototype.hasOwnProperty.call(PAYLOAD_SPECS, k) && uniquePayloads.indexOf(k) === -1) {
+        uniquePayloads.push(k);
+      }
     });
 
     let payMass = 0, payPower = 0, payCost = 0, payData = 0, rawScience = 0;
