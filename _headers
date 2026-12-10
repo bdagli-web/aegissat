@@ -4,5 +4,5 @@
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://services.swpc.noaa.gov https://api.nasa.gov https://planetarycomputer.microsoft.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://services.swpc.noaa.gov https://api.nasa.gov https://planetarycomputer.microsoft.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
   Cache-Control: public, max-age=60, must-revalidate
