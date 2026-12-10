@@ -7,6 +7,7 @@
       subtitle: "Interactive Mission Design Game · KÜPSAT-01 TRL-7 + IAC 2026 + WERR 24-Byte 0-SRAM",
       btn_launch: "Launch Mission",
       btn_launch_short: "Launch!",
+      btn_howto: "How to Play",
       btn_guide: "CubeSat 101",
       btn_share: "Share Design",
       btn_lb: "Leaderboard",
@@ -64,6 +65,7 @@
       subtitle: "Etkileşimli Uzay Görevi Tasarım Oyunu · KÜPSAT-01 TRL-7 + IAC 2026 + WERR 24B 0-SRAM",
       btn_launch: "Görevi Başlat",
       btn_launch_short: "Fırlat!",
+      btn_howto: "Nasıl Oynanır",
       btn_guide: "CubeSat 101",
       btn_share: "Tasarımı Paylaş",
       btn_lb: "Skor Tablosu",
@@ -1350,6 +1352,110 @@
     document.getElementById("btn-print-rpt").onclick = () => window.print();
   }
 
+  function showHowToPlayModal() {
+    const isTr = state.lang === "tr";
+    const body = isTr ? `
+      <p class="howto-intro">
+        <strong>Amaç:</strong> 1U (100×100×113.5 mm, azami 1,330 g) bir KüpSat uzay görevi tasarlayın, tüm <strong>8 mühendislik kısıt kapısını</strong> yeşile çevirerek <strong>JPL CML-4</strong> aşamasına ulaşın ve güneş fırtınasında hayatta kalarak en yüksek görev skorunu (0–1000) elde edin.
+      </p>
+      <div class="howto-grid">
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">1</span><span>Görev Senaryosunu Seçin</span></div>
+          <p>Üst çubuktan zorluk seçin: <strong>Seviye 1 Aday (Stratosfer, $22k)</strong>, <strong>Seviye 2 Uçuş Mühendisi (Artemis Ay, $74k)</strong>, <strong>Seviye 3 Baş Araştırmacı (Mars Derin Uzay, $95k)</strong> veya bütçe sınırsız <strong>Serbest Mod (Sandbox)</strong>.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">2</span><span>4 NASA Segmentini Dengeleyin</span></div>
+          <p>Sol panelden Yörünge, Fırlatma Roketi, Şasi, Aviyonik, Güneş Paneli (EPS), İletişim Hattı ve Bilim Yüklerini seçin. Mars'ta güneş ışınımı %45'e düşer; 64 MB SRAM aviyonik proton fırtınasında günde 234 bit-flip hatası üretir, <strong>24-Bayt 0-SRAM WERR</strong> ise 0 SEU ile çalışır.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">3</span><span>3B İkizi ve Stres Testlerini Deneyin</span></div>
+          <p>3B KüpSat'ı döndürün, <strong>Patlatılmış Görünüm</strong> ile katmanları inceleyin veya <strong>3D Yörünge (Mission Viz)</strong> moduna geçin. <strong>KÜPSAT-01 Savrulma (3,647.58 °/s)</strong> ve <strong>24B Çerçevede 1 Bit Çevir (SEU)</strong> düğmeleriyle CRC-16 korumasını canlı test edin.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">4</span><span>8 Kısıt Kapısı &amp; 4 Oyunculu Ortak Mod</span></div>
+          <p>Sağ paneldeki Kütle, Roket, Güç, Veri İndirme, Bütçe, Termal (&gt;= -30 °C), Radyasyon/Siber ve Bilim kapılarının tamamını geçin. İsterseniz <strong>Ortak Mod (4 Oyunculu NASA MDL)</strong> panelini açıp 4 rol imzasını onaylayarak <strong>+50 sinerji bonusu</strong> kazanın.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">5</span><span>Fırlatın, Canlı Tabloya Kaydedin &amp; Kıyaslayın</span></div>
+          <p><strong>Görevi Başlat</strong> ile fırlatma simülasyonunu çalıştırın. Çağrı adınızı yazıp <strong>Canlı Tabloya Kaydet</strong>'e basın: skorunuz sunucuda AegisCore ile doğrulanır ve küresel tabloda <code>LIVE</code> rozetiyle görünür.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">6</span><span>10 Referans Mimari &amp; Tasarım Paylaşımı</span></div>
+          <p><strong>Skor Tablosu</strong>'nda herhangi bir <code>REF</code> veya <code>LIVE</code> satırındaki <strong>Yükle</strong> düğmesiyle o mimariyi tek tıkla 3B simülatöre açın. <strong>Tasarımı Paylaş</strong> ile ürettiğiniz <code>#design=</code> bağlantısını arkadaşlarınıza gönderin.</p>
+        </div>
+      </div>
+      <div class="howto-tips">
+        <strong>Kontroller &amp; İpuçları:</strong> Masaüstünde 3B modeli fareyle sürükleyip tekerlekle yakınlaştırın, pencereleri <code>Esc</code> ile kapatın. Mobilde tek parmakla çevirin, iki parmakla yakınlaştırın ve alttaki sabit çubuğu (<strong>3D İkiz · Ayarlar · Skor · Fırlat!</strong>) kullanın.
+      </div>
+      <div class="howto-actions">
+        <button id="btn-howto-cadet" type="button" class="btn success">Seviye 1 ile Başla (Stratosfer)</button>
+        <button id="btn-howto-mars" type="button" class="btn primary">Mars Amiral Gemisini Yükle</button>
+        <button id="btn-howto-lb" type="button" class="btn">Skor Tablosunu Aç</button>
+      </div>` : `
+      <p class="howto-intro">
+        <strong>Objective:</strong> Design a 1U (100×100×113.5 mm, max 1,330 g) CubeSat mission, clear all <strong>8 engineering constraint gates</strong> to reach <strong>JPL CML-4</strong>, and survive solar proton storms to maximize your Mission Design Score (0–1000).
+      </p>
+      <div class="howto-grid">
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">1</span><span>Pick Your Mission Scenario</span></div>
+          <p>Select a difficulty from the top bar: <strong>Level 1 Cadet (Stratosphere, $22k)</strong>, <strong>Level 2 Flight Engineer (Artemis Moon, $74k)</strong>, <strong>Level 3 Principal Investigator (Mars Deep Space, $95k)</strong>, or open-budget <strong>Sandbox</strong>.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">2</span><span>Balance 4 NASA Segments</span></div>
+          <p>Configure Orbit, Launch Vehicle, Chassis, Avionics, Solar EPS, Comm Link, and Science Payloads on the left. At Mars, solar irradiance drops to 45%; legacy 64 MB SRAM suffers 234 SEU bit-flips/day in storms, whereas <strong>24-Byte 0-SRAM WERR</strong> runs with 0 SEU.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">3</span><span>Explore 3D Twin &amp; Fault Injection</span></div>
+          <p>Rotate the 3D CubeSat, inspect shielding layers with <strong>Exploded View</strong>, or switch to <strong>3D Trajectory (Mission Viz)</strong>. Trigger <strong>KÜPSAT-01 Burst (3,647.58 °/s)</strong> and <strong>Flip 1 Bit (SEU)</strong> to see CRC-16 fault trapping live.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">4</span><span>Clear 8 Gates &amp; Optional Co-Op (+50)</span></div>
+          <p>Turn all 8 gates green on the right (Mass, Launch, Power, Downlink, Budget, Thermal &gt;= -30 °C, Radiation/Cyber, Science) to reach CML-4. Enable <strong>Co-Op Mode (4-Player NASA MDL)</strong> and sign off all 4 roles for a <strong>+50 synergy bonus</strong>.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">5</span><span>Launch &amp; Publish to Live Global Board</span></div>
+          <p>Click <strong>Launch Mission</strong> to run the launch sequence and random in-flight anomaly check. Enter your callsign and click <strong>Publish Score</strong>: the edge server re-verifies your config via AegisCore and posts it globally with a <code>LIVE</code> badge.</p>
+        </div>
+        <div class="howto-step">
+          <div class="howto-step-head"><span class="howto-num">6</span><span>Load 10 Benchmarks &amp; Share Designs</span></div>
+          <p>Open <strong>Leaderboard</strong> and click <strong>Load</strong> on any <code>REF</code> or <code>LIVE</code> architecture to inspect its trade-offs directly in the 3D simulator. Use <strong>Share Design</strong> to copy a reproducible <code>#design=</code> URL for teammates.</p>
+        </div>
+      </div>
+      <div class="howto-tips">
+        <strong>Controls &amp; Tips:</strong> On desktop, drag to rotate the 3D twin, scroll to zoom, and press <code>Esc</code> to close modals. On mobile, drag with 1 finger, pinch with 2 fingers to zoom, and jump between sections via the bottom dock (<strong>3D Twin · Config · Score · Launch!</strong>).
+      </div>
+      <div class="howto-actions">
+        <button id="btn-howto-cadet" type="button" class="btn success">Start Level 1 (Cadet)</button>
+        <button id="btn-howto-mars" type="button" class="btn primary">Load Mars Flagship</button>
+        <button id="btn-howto-lb" type="button" class="btn">Open Leaderboard</button>
+      </div>`;
+    openModal(isTr ? "Nasıl Oynanır? — AegisSat Oyuncu Kılavuzu" : "How to Play — AegisSat Player Guide", body);
+
+    const cadetBtn = document.getElementById("btn-howto-cadet");
+    if (cadetBtn) {
+      cadetBtn.onclick = () => {
+        applyDesignConfig(SEED_LEADERBOARD[4].cfg);
+        document.getElementById("modal-overlay").classList.remove("open");
+      };
+    }
+    const marsBtn = document.getElementById("btn-howto-mars");
+    if (marsBtn) {
+      marsBtn.onclick = () => {
+        applyDesignConfig(SEED_LEADERBOARD[1].cfg);
+        document.getElementById("modal-overlay").classList.remove("open");
+      };
+    }
+    const lbBtn = document.getElementById("btn-howto-lb");
+    if (lbBtn) {
+      lbBtn.onclick = () => {
+        const lb = getLeaderboard();
+        openModal(state.lang === "tr" ? "Görev Tasarımı Skor Tablosu" : "Mission Design Leaderboard", `<div id="modal-lb-wrap">${renderLeaderboardHtml(lb)}</div>`);
+        bindLeaderboardActions(lb);
+        fetchRemoteLeaderboard().then((ok) => { if (ok) refreshLeaderboardWrap(); });
+      };
+    }
+  }
+
   function showCubeSat101Modal() {
     const isTr = state.lang === "tr";
     const body = isTr ? `
@@ -1451,6 +1557,7 @@
     document.getElementById("btn-launch-2").onclick = runLaunchSimulation;
     const dockLaunch = document.getElementById("btn-dock-launch");
     if (dockLaunch) dockLaunch.onclick = runLaunchSimulation;
+    document.getElementById("btn-howto").onclick = showHowToPlayModal;
     document.getElementById("btn-guide").onclick = showCubeSat101Modal;
     document.getElementById("btn-lb").onclick = () => {
       const lb = getLeaderboard();

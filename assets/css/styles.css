@@ -425,6 +425,44 @@ canvas.mini-chart { width: 100%; max-width: 100%; height: 155px; display: block;
 }
 .lb-feedback { font-size: 0.75rem; margin-top: 0.35rem; color: #86efac; }
 .lb-feedback.err { color: #fca5a5; }
+.howto-intro { font-size: 0.84rem; line-height: 1.5; color: #cbd5e1; }
+.howto-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+@media (max-width: 680px) { .howto-grid { grid-template-columns: minmax(0, 1fr); } }
+.howto-step {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.howto-step-head { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+.howto-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.howto-step p { font-size: 0.76rem; line-height: 1.45; color: var(--muted); }
+.howto-tips {
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.32);
+  border-radius: 10px;
+  padding: 0.68rem 0.85rem;
+  font-size: 0.77rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+.howto-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; padding-top: 0.2rem; }
 .hidden { display: none !important; }
 
 /* Mobile & Tablet Responsive Ergonomics */
