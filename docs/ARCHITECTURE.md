@@ -22,7 +22,9 @@ AegisSat bridges hardware structural survivability and algorithmic zero-SRAM fau
    - **3-Axis Rigid-Body ADCS:** Euler integration $\dot{\omega} = I^{-1}(\tau_{\text{WERR}} - \omega \times I\omega)$ driven by universal Negative Schwarzian derivative ($S(f)(0) \le -6.9196 < 0$) and Koenigs contraction ($\mu = 0.75$), damping `94.37%` rotational kinetic energy in 10 cycles.
    - **Cyber-Physical Safety:** Patent 2 Julia Repeller Watchdog ($\mathcal{O}_{\text{rep}} = \{2.4046, 3.0951\}$) and Patent 3 (`TR 2026/020266`) 2-adic Haar spoofing barrier ($\gamma_{\text{crit}} = 0.58496$, $\lambda_{\text{Haar}} = -0.143841$).
 
-## 2. Live Open Data & Edge Architecture
-- **`functions/api/space-weather.js`:** Cloudflare Pages Edge Function querying NOAA SWPC GOES `>=10 MeV` protons and Planetary `Kp` with 900s edge caching.
-- **`data/verified_nasa_space_weather.json`:** Offline verified snapshot including NASA DONKI SEP events and SPENVIS/OMNIWeb orbit envelopes.
+## 2. Live Open Data, Shared Leaderboard & Edge Security Architecture
+- **`functions/api/space-weather.js`:** Cloudflare Pages Edge Function querying NOAA SWPC GOES `>=10 MeV` protons, Planetary `Kp`, NASA DONKI GST, and Microsoft Planetary Computer STAC with edge caching.
+- **`functions/api/leaderboard.js`:** Cloudflare KV (`LEADERBOARD_KV`) shared global leaderboard endpoint (`GET` / `POST`). Every submitted spacecraft configuration (`cfg`) is validated with strict own-property checks (`4 KB` payload cap, XSS/URL rejection, per-IP rate limiting) and recomputed server-side via `AegisCore.evaluateGameMission` so client-forged scores are impossible.
+- **`_headers`:** Enforces `Content-Security-Policy`, `Strict-Transport-Security`, `Permissions-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy`.
+- **`data/verified_nasa_space_weather.json`:** Offline verified snapshot including NASA DONKI SEP events, SPENVIS/OMNIWeb orbit envelopes, and Meteomatics launch-pad telemetry.
 - **`data/kupsat01_flight_20260807.json`:** 421 compiled telemetry samples from the 7 August 2026 flight.

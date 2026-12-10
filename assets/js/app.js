@@ -706,7 +706,7 @@
             <span>${signed ? (isTr ? "ONAYLI ✓" : "SIGNED ✓") : (isTr ? "BEKLİYOR" : "PENDING")}</span>
           </div>
           <div class="r-desc">${isTr ? role.desc_tr : role.desc_en}</div>
-          <input type="text" value="${state.roleNames[role.id] || role.defName}" aria-label="${role.en}" />
+          <input type="text" value="${escHtml(state.roleNames[role.id] || role.defName)}" aria-label="${escHtml(isTr ? role.tr : role.en)}" />
           <button class="btn ${signed ? "active" : ""}" style="font-size:0.7rem;padding:0.28rem 0.5rem;">
             ${signed ? (isTr ? "İmzayı Kaldır" : "Unlock Role") : (isTr ? "Tasarımı Onayla" : "Sign Off Role")}
           </button>
