@@ -132,11 +132,48 @@
     { id: "ops", en: "4. Science & Ops", tr: "4. Bilim, Güç & İletişim", desc_en: "Owns Solar EPS, Comm Link & Science Payloads", desc_tr: "Güneş Paneli, İndirme Hattı ve Bilim Yükleri", defName: "Ops Lead" },
   ];
 
+  // Physics-verified reference mission benchmarks computed directly by AegisCore.evaluateGameMission
   const SEED_LEADERBOARD = [
-    { team: "Team AegisSat (WERR-24B)", scenario: "PI_MARS", score: 826, cml: 4, survival: 100.0, cost: 91200 },
-    { team: "KÜPSAT-01 Pathfinder", scenario: "CADET_STRATO", score: 716, cml: 4, survival: 100.0, cost: 18500 },
-    { team: "Artemis Rad-Hard TMR", scenario: "ENGINEER_LUNAR", score: 342, cml: 3, survival: 73.5, cost: 104000 },
-    { team: "Legacy COTS ARM SRAM", scenario: "PI_MARS", score: 20, cml: 1, survival: 2.0, cost: 81400 },
+    {
+      team: "Ref: LEO Earth-Obs Twin (WERR-24B)", scenario: "SANDBOX", score: 802, cml: 4, survival: 100.0, cost: 42800,
+      cfg: { sc: "SANDBOX", orb: "LEO", lv: "SMALL_RIDESHARE", ch: "WERR_AEGIS_HYBRID", av: "WERR_24B_FNS", eps: "DEPLOY_WINGS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "OPTICAL_CAM", "MAG_PLASMA"], st: false, sp: false },
+    },
+    {
+      team: "Ref: AegisSat Mars Flagship (WERR-24B)", scenario: "PI_MARS", score: 776, cml: 4, survival: 100.0, cost: 91200,
+      cfg: { sc: "PI_MARS", orb: "MARS_DEEP_SPACE", lv: "DEEP_SPACE_ESCORT", ch: "WERR_AEGIS_HYBRID", av: "WERR_24B_FNS", eps: "DEPLOY_WINGS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "LASER_BEACON", "MAG_PLASMA"], st: true, sp: false },
+    },
+    {
+      team: "Ref: Artemis Lunar Scout (WERR-24B)", scenario: "ENGINEER_LUNAR", score: 771, cml: 4, survival: 100.0, cost: 66800,
+      cfg: { sc: "ENGINEER_LUNAR", orb: "LUNAR_ARTEMIS", lv: "CISLUNAR_RIDESHARE", ch: "WERR_AEGIS_HYBRID", av: "WERR_24B_FNS", eps: "DEPLOY_WINGS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "MAG_PLASMA", "OPTICAL_CAM"], st: true, sp: false },
+    },
+    {
+      team: "Ref: Mars Cyber-Spoof Guard (WERR-24B)", scenario: "PI_MARS", score: 768, cml: 4, survival: 100.0, cost: 94800,
+      cfg: { sc: "PI_MARS", orb: "MARS_DEEP_SPACE", lv: "DEEP_SPACE_ESCORT", ch: "WERR_AEGIS_HYBRID", av: "WERR_24B_FNS", eps: "DEEP_SPACE_GAAS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "MAG_PLASMA", "LASER_BEACON"], st: true, sp: true },
+    },
+    {
+      team: "Ref: KÜPSAT-01 Pathfinder (TRL-7)", scenario: "CADET_STRATO", score: 666, cml: 4, survival: 100.0, cost: 16000,
+      cfg: { sc: "CADET_STRATO", orb: "STRATOSPHERE", lv: "STRATO_BALLOON", ch: "WERR_AEGIS_HYBRID", av: "WERR_24B_FNS", eps: "BODY_SOLAR", cm: "UHF_9K6", pay: ["WERR_DOSIMETER", "LASER_BEACON"], st: false, sp: false },
+    },
+    {
+      team: "Ref: Mars Ka-Optical Science (Budget Trade)", scenario: "PI_MARS", score: 640, cml: 3, survival: 100.0, cost: 101700,
+      cfg: { sc: "PI_MARS", orb: "MARS_DEEP_SPACE", lv: "DEEP_SPACE_ESCORT", ch: "WERR_AEGIS_HYBRID", av: "WERR_24B_FNS", eps: "DEEP_SPACE_GAAS", cm: "OPTICAL_KA", pay: ["WERR_DOSIMETER", "MAG_PLASMA", "UV_SPECTRO"], st: true, sp: false },
+    },
+    {
+      team: "Ref: Lunar CFRP Chassis (Thermal Trade)", scenario: "ENGINEER_LUNAR", score: 582, cml: 3, survival: 78.0, cost: 60900,
+      cfg: { sc: "ENGINEER_LUNAR", orb: "LUNAR_ARTEMIS", lv: "CISLUNAR_RIDESHARE", ch: "CFRP", av: "WERR_24B_FNS", eps: "DEPLOY_WINGS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "MAG_PLASMA"], st: true, sp: false },
+    },
+    {
+      team: "Ref: Artemis Rad-Hard TMR Baseline", scenario: "ENGINEER_LUNAR", score: 165, cml: 2, survival: 95.5, cost: 98800,
+      cfg: { sc: "ENGINEER_LUNAR", orb: "LUNAR_ARTEMIS", lv: "CISLUNAR_RIDESHARE", ch: "WERR_AEGIS_HYBRID", av: "RAD_HARD_CPU", eps: "DEPLOY_WINGS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "MAG_PLASMA"], st: true, sp: false },
+    },
+    {
+      team: "Ref: LEO Traditional Al-6061 + TMR", scenario: "SANDBOX", score: 20, cml: 1, survival: 55.5, cost: 66200,
+      cfg: { sc: "SANDBOX", orb: "LEO", lv: "SMALL_RIDESHARE", ch: "AL6061", av: "RAD_HARD_CPU", eps: "BODY_SOLAR", cm: "UHF_9K6", pay: ["WERR_DOSIMETER", "OPTICAL_CAM"], st: true, sp: false },
+    },
+    {
+      team: "Ref: Mars Legacy COTS ARM SRAM", scenario: "PI_MARS", score: 20, cml: 1, survival: 2.0, cost: 83900,
+      cfg: { sc: "PI_MARS", orb: "MARS_DEEP_SPACE", lv: "DEEP_SPACE_ESCORT", ch: "AL6061", av: "ARM_SRAM", eps: "DEPLOY_WINGS", cm: "SBAND_PATCH", pay: ["WERR_DOSIMETER", "MAG_PLASMA"], st: true, sp: false },
+    },
   ];
 
   const state = {
@@ -1027,7 +1064,7 @@
 
   function getLeaderboard() {
     try {
-      const raw = localStorage.getItem("aegissat_leaderboard_v1");
+      const raw = localStorage.getItem("aegissat_leaderboard_v3");
       if (raw) return JSON.parse(raw);
     } catch (_) {}
     return SEED_LEADERBOARD.slice();
@@ -1037,13 +1074,48 @@
     const lb = getLeaderboard();
     lb.push(entry);
     lb.sort((a, b) => b.score - a.score);
-    const trimmed = lb.slice(0, 12);
-    try { localStorage.setItem("aegissat_leaderboard_v1", JSON.stringify(trimmed)); } catch (_) {}
+    const trimmed = lb.slice(0, 16);
+    try { localStorage.setItem("aegissat_leaderboard_v3", JSON.stringify(trimmed)); } catch (_) {}
     return trimmed;
+  }
+
+  function applyDesignConfig(cfg) {
+    if (!cfg) return;
+    const core = window.AegisCore;
+    if (cfg.sc && core.SCENARIO_SPECS[cfg.sc]) state.scenario = cfg.sc;
+    if (cfg.ch && core.CHASSIS_SPECS[cfg.ch]) state.chassis = cfg.ch;
+    if (cfg.av && core.AVIONICS_SPECS[cfg.av]) state.avionics = cfg.av;
+    if (cfg.orb && core.ORBIT_SPECS[cfg.orb]) state.orbit = cfg.orb;
+    if (cfg.lv && core.LAUNCH_SPECS[cfg.lv]) state.launch = cfg.lv;
+    if (cfg.eps && core.EPS_SPECS[cfg.eps]) state.eps = cfg.eps;
+    if (cfg.cm && core.COMM_SPECS[cfg.cm]) state.comm = cfg.cm;
+    if (Array.isArray(cfg.pay)) state.payloads = cfg.pay.filter((k) => !!core.PAYLOAD_SPECS[k]);
+    if (typeof cfg.st === "boolean") state.solarStorm = cfg.st;
+    if (typeof cfg.sp === "boolean") state.spoofAttack = cfg.sp;
+    state.seuEvent = null;
+    updateAll();
+  }
+
+  function bindLeaderboardActions(lb) {
+    const wrap = document.getElementById("modal-lb-wrap");
+    if (!wrap) return;
+    wrap.querySelectorAll("button[data-lb-load]").forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.getAttribute("data-lb-load"));
+        const row = lb[idx];
+        if (row && row.cfg) {
+          applyDesignConfig(row.cfg);
+          document.getElementById("modal-overlay").classList.remove("open");
+        }
+      };
+    });
   }
 
   function renderLeaderboardHtml(lb) {
     const isTr = state.lang === "tr";
+    const note = isTr
+      ? "AegisCore fizik motoruyla doğrulanmış 10 referans görev mimarisi (Ref) ve sizin yerel kayıtlı görev skorlarınız. Herhangi bir mimariyi 3B simülatöre yüklemek için Yükle'ye tıklayın:"
+      : "10 physics-verified reference mission architectures (computed by AegisCore) plus your locally saved runs. Click Load to inspect any architecture live in the 3D simulator:";
     const rows = lb.map((r, i) => `
       <tr>
         <td>#${i + 1}</td>
@@ -1053,10 +1125,12 @@
         <td>CML-${r.cml}</td>
         <td>${r.survival}%</td>
         <td class="mono">$${fmtNum(r.cost)}</td>
+        <td>${r.cfg ? `<button type="button" class="btn" style="padding:0.2rem 0.55rem;min-height:28px;font-size:0.72rem;" data-lb-load="${i}">${isTr ? "Yükle" : "Load"}</button>` : "—"}</td>
       </tr>`).join("");
     return `
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.55rem;">${note}</p>
       <table class="lb-table">
-        <thead><tr><th>#</th><th>${isTr ? "Takım" : "Team"}</th><th>${isTr ? "Senaryo" : "Scenario"}</th><th>${isTr ? "Skor" : "Score"}</th><th>CML</th><th>${isTr ? "Sağkalım" : "Survival"}</th><th>${isTr ? "Bütçe" : "Cost"}</th></tr></thead>
+        <thead><tr><th>#</th><th>${isTr ? "Mimari / Takım" : "Architecture / Team"}</th><th>${isTr ? "Senaryo" : "Scenario"}</th><th>${isTr ? "Skor" : "Score"}</th><th>CML</th><th>${isTr ? "Sağkalım" : "Survival"}</th><th>${isTr ? "Bütçe" : "Cost"}</th><th>${isTr ? "İncele" : "Inspect"}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>`;
   }
@@ -1115,7 +1189,9 @@
       </div>
       <div id="modal-lb-wrap">${renderLeaderboardHtml(getLeaderboard())}</div>
     `;
+    const initialLb = getLeaderboard();
     openModal(isTr ? "Görev Fırlatma Simülasyonu & Sonuç Raporu" : "Mission Launch Simulation & After-Action Report", stepsHtml);
+    bindLeaderboardActions(initialLb);
 
     document.getElementById("btn-save-lb").onclick = () => {
       const teamName = state.coopEnabled
@@ -1128,8 +1204,14 @@
         cml: res.cml_level,
         survival: res.survival_score_pct,
         cost: res.total_mission_cost_usd,
+        cfg: {
+          sc: state.scenario, orb: state.orbit, lv: state.launch, ch: state.chassis,
+          av: state.avionics, eps: state.eps, cm: state.comm, pay: state.payloads.slice(),
+          st: state.solarStorm, sp: state.spoofAttack,
+        },
       });
       document.getElementById("modal-lb-wrap").innerHTML = renderLeaderboardHtml(updated);
+      bindLeaderboardActions(updated);
     };
     document.getElementById("btn-print-rpt").onclick = () => window.print();
   }
@@ -1235,7 +1317,9 @@
     if (dockLaunch) dockLaunch.onclick = runLaunchSimulation;
     document.getElementById("btn-guide").onclick = showCubeSat101Modal;
     document.getElementById("btn-lb").onclick = () => {
-      openModal(state.lang === "tr" ? "Görev Tasarımı Skor Tablosu" : "Mission Design Leaderboard", `<div id="modal-lb-wrap">${renderLeaderboardHtml(getLeaderboard())}</div>`);
+      const lb = getLeaderboard();
+      openModal(state.lang === "tr" ? "Görev Tasarımı Skor Tablosu" : "Mission Design Leaderboard", `<div id="modal-lb-wrap">${renderLeaderboardHtml(lb)}</div>`);
+      bindLeaderboardActions(lb);
     };
     document.getElementById("btn-share").onclick = () => {
       const url = makeShareUrl();
